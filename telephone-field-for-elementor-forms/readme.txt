@@ -2,8 +2,8 @@
 Contributors: addonsorg
 Tags: Elementor Forms, Phone field, Elementor Forms Phone, Phone form, Telephone field
 Requires at least: 2.0
-Tested up to: 7.1
-Stable tag: 1.5.7
+Tested up to: 7.2
+Stable tag: 1.5.8
 Requires PHP: 5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -12,7 +12,7 @@ The plugin helps you in creating a country drop-down list with country flag.
 
 == Description ==
 
-[youtube https://www.youtube.com/watch?v=iGZZrxwV4RQ]
+[youtube https://www.youtube.com/watch?v=n1vsowQ5whk]
 
 **DEMO**: <https://demo.add-ons.org/demo-international-phone-field/>
 **Pro Version**: <https://add-ons.org/plugin/elementor-forms-international-phone-input-mask-field/>
@@ -68,6 +68,18 @@ This is a popup feature of elementor, to fix the error you enable Prevent Closin
 4. Frontend in smartphone Search
 
 == Changelog ==
+= 1.5.8 =
+- Fixed: The Hide Flag and Hide country code options had no effect
+- Fixed: The country code (for example +1) is shown next to the flag again
+- Fixed: Us Phone format accepted the letters a to i, and an eleventh digit replaced the last one
+- Fixed: A space in Only, Exclude or Preferred Countries emptied the country list
+- Fixed: A Default Country that is not in Only Countries left the field without a flag
+- Fixed: An empty Preferred Countries option still put US and GB at the top of the list
+- Fixed: An empty field was marked as invalid after choosing a country
+- Fixed: The error message under the field pushed the flag out of line
+- Updated: Scripts and styles carry a version number, so browsers load the new files after an update
+- Updated: New tutorial video
+
 = 1.5.0 =
 - Added: Support RTL
 

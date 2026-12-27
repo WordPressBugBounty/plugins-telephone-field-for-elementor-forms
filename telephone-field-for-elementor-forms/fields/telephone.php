@@ -129,7 +129,7 @@ class Yeekit_Telephone_Field extends \ElementorPro\Modules\Forms\Fields\Field_Ba
 				'condition' => [
 					'field_type' => $this->get_type(),
 				],
-				'description' => esc_html__('Show/hide Flag', 'telephone-field-for-elementor-forms'),
+				'description' => esc_html__('Hide the flag and show only the country code. The flag stays when the country code is hidden too.', 'telephone-field-for-elementor-forms'),
 				'tab' => 'content',
 				'inner_tab' => 'form_fields_content_tab',
 				'tabs_wrapper' => 'form_fields_tabs',
@@ -141,7 +141,7 @@ class Yeekit_Telephone_Field extends \ElementorPro\Modules\Forms\Fields\Field_Ba
 				'condition' => [
 					'field_type' => $this->get_type(),
 				],
-				'description' => esc_html__('Show/hide country code', 'telephone-field-for-elementor-forms'),
+				'description' => esc_html__('Hide the country code (for example +1) next to the flag.', 'telephone-field-for-elementor-forms'),
 				'tab' => 'content',
 				'inner_tab' => 'form_fields_content_tab',
 				'tabs_wrapper' => 'form_fields_tabs',
@@ -244,11 +244,11 @@ class Yeekit_Telephone_Field extends \ElementorPro\Modules\Forms\Fields\Field_Ba
 	}
 	function add_lib()
 	{
-		wp_enqueue_script("intlTelInput_elementor", ELEMENTOR_TELEPHONE_PLUGIN_URL . "lib/js/intlTelInput-jquery.js", array("jquery"));
-		wp_enqueue_script("elementor_tel", ELEMENTOR_TELEPHONE_PLUGIN_URL . "lib/js/elementor_tel.js", array("jquery"));
-		wp_localize_script('elementor_tel', 'elementor_tel', array("utilsScript" => ELEMENTOR_TELEPHONE_PLUGIN_URL . "lib/js/utils_new.js"),);
-		wp_enqueue_style("intlTelInput", ELEMENTOR_TELEPHONE_PLUGIN_URL . "lib/css/intlTelInput.min.css", array());
-		wp_enqueue_style("elementor_tel", ELEMENTOR_TELEPHONE_PLUGIN_URL . "lib/css/elementor-tel.css", array(), "10.4.7");
+		wp_enqueue_script("intlTelInput_elementor", ELEMENTOR_TELEPHONE_PLUGIN_URL . "lib/js/intlTelInput-jquery.js", array("jquery"), "20.0.4");
+		wp_enqueue_script("elementor_tel", ELEMENTOR_TELEPHONE_PLUGIN_URL . "lib/js/elementor_tel.js", array("jquery", "intlTelInput_elementor"), ELEMENTOR_TELEPHONE_PLUGIN_VERSION);
+		wp_localize_script('elementor_tel', 'elementor_tel', array("utilsScript" => ELEMENTOR_TELEPHONE_PLUGIN_URL . "lib/js/utils_new.js"));
+		wp_enqueue_style("intlTelInput", ELEMENTOR_TELEPHONE_PLUGIN_URL . "lib/css/intlTelInput.min.css", array(), "20.0.4");
+		wp_enqueue_style("elementor_tel", ELEMENTOR_TELEPHONE_PLUGIN_URL . "lib/css/elementor-tel.css", array(), ELEMENTOR_TELEPHONE_PLUGIN_VERSION);
 	}
 	function litespeed_media_lazy_img_excludes($excludes)
 	{

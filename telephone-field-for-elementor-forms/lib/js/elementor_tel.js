@@ -25,6 +25,10 @@
 			var geoIpLookup_data = field.data("auto");
 			var countrySearch = field.data("telephone_search");
 			var initialCountry_data = field.data("defcountry");
+			// "Hide Flag" and "Hide country code" switches. The library keeps the flag when both are hidden,
+			// because the country button needs something to show.
+			var showFlags = field.data("hide_flag") != "yes";
+			var showDialCode = field.data("hide_code") != "yes";
 			var input = "form_fields["+field.data("name")+"]";
 			//field.attr('name',"form_fields[]");
 			if(countrySearch == "yes"){
@@ -32,24 +36,27 @@
 			}else{
 				countrySearch = false;
 			}
-			var data = [];
-			if (onlyCountries_data == "") { 
-				onlyCountries_data = [];
-			}else{
-				onlyCountries_data = onlyCountries_data.split('|');
-			}
-			if (exclude == "") { 
-				exclude = [];
-			}else{
-				exclude = exclude.split('|');
-			}
-			if (preferredCountries_data == "") { 
-				preferredCountries_data = [ "us", "gb" ];
-			}else{
-				preferredCountries_data = preferredCountries_data.split('|');
-			}
+			// "us | CA |mx" -> ["us","ca","mx"]. A space in a list used to empty the whole list.
+			var country_codes = function(value){
+				if (value === undefined || value === null) {
+					return [];
+				}
+				return $.map(String(value).split('|'), function(code){
+					code = $.trim(code).toLowerCase();
+					return code == "" ? null : code;
+				});
+			};
+			onlyCountries_data = country_codes(onlyCountries_data);
+			exclude = country_codes(exclude);
+			// left empty on purpose: no countries pinned to the top of the list
+			preferredCountries_data = country_codes(preferredCountries_data);
+			initialCountry_data = $.trim(String(initialCountry_data === undefined || initialCountry_data === null ? "" : initialCountry_data)).toLowerCase();
 			if (initialCountry_data == "") { 
 				initialCountry_data = "auto";
+			}
+			// A default country that is not in "Only Countries" left the field without a flag and an example number.
+			if (onlyCountries_data.length && initialCountry_data != "auto" && $.inArray(initialCountry_data, onlyCountries_data) < 0) {
+				initialCountry_data = onlyCountries_data[0];
 			}
 			if( field.data("auto") == "yes" ){
 				initialCountry_data = "auto";
@@ -61,7 +68,8 @@
 					initialCountry: initialCountry_data,
 					preferredCountries: preferredCountries_data,
 					utilsScript: elementor_tel.utilsScript,
-					separateDialCode: true,
+					showSelectedDialCode: showDialCode,
+					showFlags: showFlags,
 					hiddenInput: () => ({ phone: input}),
 					geoIpLookup: function(success, failure) {
 						$.get("https://ipinfo.io", function() {}, "jsonp").always(function(resp) {
@@ -78,7 +86,8 @@
 					initialCountry: initialCountry_data,
 					preferredCountries: preferredCountries_data,
 					utilsScript: elementor_tel.utilsScript,
-					separateDialCode: true,
+					showSelectedDialCode: showDialCode,
+					showFlags: showFlags,
 					hiddenInput: () => ({ phone: input})
 				});
 			}
@@ -101,16 +110,17 @@
 			if (phone.val().length === 9) {
 				phone.val(phone.val() + '-');
 			}
-			if (phone.val().length >= 14) {
-				phone.val(phone.val().slice(0, 13));
+			// Ten digits is a full number: ignore further keys instead of overwriting the last digit.
+			if (phone.val().length >= 14 && this.selectionStart === this.selectionEnd) {
+				return false;
 			}
 			}
-			// Allow numeric (and tab, backspace, delete) keys only
-			return (key == 8 ||
-			key == 9 ||
-			key == 46 ||
-			(key >= 48 && key <= 57) ||
-			(key >= 96 && key <= 105));
+			// Digits only. A keypress without a character (Tab, Backspace in older browsers) and shortcuts pass.
+			// The old test also let 96-105 through: on keypress those are the letters a to i, not the number pad.
+			if (e.charCode === 0 || e.ctrlKey || e.metaKey) {
+				return true;
+			}
+			return (key >= 48 && key <= 57);
 		})
 		.on('focus', function() {
 			var phone = $(this);
@@ -149,6 +159,13 @@
 		$("body").on("keyup",".elementor-field-telephone",function(){
 			var check_field = $(this).closest('.elementor-field-type-telephone').find('.phone_check');
 			var content = $.trim($(this).val());
+			if( content.length == 0 ) {
+				// an empty field is neither valid nor invalid (Tab into it, or pick a country first)
+				check_field.attr("value","");
+				check_field.val("");
+				$(this).removeClass('wpcf7-not-valid-blue').removeClass('wpcf7-not-valid-red');
+				return;
+			}
 			if( $(this).data("validation") == "yes"  ) {
 				if ($(this).intlTelInput("isValidNumber")) { 
 					check_field.attr("value","yes");
@@ -164,6 +181,13 @@
 		$("body").on("focus",".elementor-field-telephone",function(){
 			$(this).removeClass('wpcf7-not-valid-blue').removeClass('wpcf7-not-valid-red');
 		})
+		// Elementor puts a field's error message inside the phone wrapper, which stretches the wrapper and
+		// pushes the flag out of line. Move the message below the wrapper.
+		$("body").on("error", "form", function(){
+			$(this).find(".iti > .elementor-message").each(function(){
+				$(this).insertAfter($(this).parent());
+			});
+		});
 		document.addEventListener("countrychange", function() {
 			$("input.elementor-field-telephone").change();
 		});
